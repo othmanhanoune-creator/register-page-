@@ -1,8 +1,10 @@
-# Changlong Fair Fast Pass V2 - Mobile + Catalogue Build
+# Changlong Exhibition Registration
 
-This build is designed primarily for phones and uses Alibaba Mail SMTP directly from the Cloudflare Worker.
+Mobile-first trade show registration and catalogue delivery. Cloudflare Workers handles submissions, Supabase stores registrations, and Alibaba Mail delivers acknowledgement emails.
 
-## Flow
+Registration is persisted before email delivery; delivery errors do not invalidate a saved lead.
+
+## Architecture
 
 ```text
 Visitor submits mobile form
@@ -19,7 +21,7 @@ Thank-you email + compressed Changlong catalogue
 Responsive thank-you page
 ```
 
-## Included assets
+## Static assets
 
 ```text
 public/assets/background.png
@@ -27,6 +29,7 @@ public/assets/logo.png
 public/assets/thank-you-card.png
 public/assets/thank-you-background.png
 public/assets/Changlong-Catalogue.pdf
+public/assets/Changlong-English-Catalogue.pdf
 ```
 
 The included catalogue is the branded 97-page Changlong catalogue compressed to about 8 MB so it can be opened from the page and attached to the automatic email without carrying the original ~37 MB file.
@@ -65,7 +68,7 @@ Fill in:
 
 ```text
 SUPABASE_SECRET_KEY="..."
-EXPORT_SMTP_USER="export@changlongflor.com"
+EXPORT_SMTP_USER="<authorized-mailbox>"
 EXPORT_SMTP_PASSWORD="..."
 ```
 
@@ -91,7 +94,7 @@ For a complete local setup you want:
 
 `catalogue_available: true` confirms that the PDF is physically inside this build. `smtp_configured: true` confirms that the local SMTP username/password are present; it does not validate the mailbox password until an email is actually sent.
 
-## Why an email can fail while registration succeeds
+## Delivery failure handling
 
 The lead is saved first. Email delivery is a separate second step. A missing catalogue, absent/wrong SMTP credentials, or an SMTP connection/authentication error can therefore produce a successful registration with an email warning. The browser console now logs the server-provided email failure reason for local debugging.
 
